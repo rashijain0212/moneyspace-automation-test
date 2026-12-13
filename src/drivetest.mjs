@@ -7,7 +7,7 @@
 import { createFile, createFolder, driveAccount, fileInfo, findFiles, readText, writeText } from "./drive.mjs";
 import { FORMAT, SCHEMA, StoreError, parseStore } from "./datastore.mjs";
 
-export const TEST_FOLDER = "MoneySpace-Test", TEST_FILE = "finance.test.json";
+export const TEST_FOLDER = "MoneySpace-Staging-Test", TEST_FILE = "finance.staging.test.json";
 
 // Invented records only.
 export const testDocument = (at) => ({

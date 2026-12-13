@@ -14,7 +14,7 @@ export const SCOPE_DRIVE_LOOKUP = "https://www.googleapis.com/auth/drive.metadat
 // this app created in Drive and nothing else in the account.
 export const SCOPE_VAULT = "https://www.googleapis.com/auth/drive.file";
 
-const STATE_KEY = "moneyspace.oauth.state";
+const STATE_KEY = "moneyspace-staging.oauth.state";
 
 export class AuthError extends Error {
   constructor(code, message) { super(message); this.name = "AuthError"; this.code = code; }

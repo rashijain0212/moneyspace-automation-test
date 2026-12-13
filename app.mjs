@@ -27,7 +27,7 @@ const PAGES = { home: "Home", spending: "Spending", accounts: "Accounts", credit
 const NAV = ["home", "spending", "accounts", "credit", "vault"];
 // The Vault is a primary destination on every device; Settings is in the header on mobile.
 const SIDE_NAV = NAV;
-const KEY_SHEET = "moneyspace.sheet", KEY_MASK = "moneyspace.masked", KEY_HINT = "moneyspace.installHint", KEY_REGION = "moneyspace.region", KEY_HOUSING = "moneyspace.noHousing", KEY_LOCK = "moneyspace.autoSignOut", KEY_SOURCE = "moneyspace.source";
+const KEY_SHEET = "moneyspace-staging.sheet", KEY_MASK = "moneyspace-staging.masked", KEY_HINT = "moneyspace-staging.installHint", KEY_REGION = "moneyspace-staging.region", KEY_HOUSING = "moneyspace-staging.noHousing", KEY_LOCK = "moneyspace-staging.autoSignOut", KEY_SOURCE = "moneyspace-staging.source";
 
 // Only display preferences and the sheet's ID are ever stored. Never tokens or data.
 const store = {
@@ -143,7 +143,7 @@ function endSession() {
   // Nothing from the session that ended stays in the page, hidden or not.
   for (const id of ["page-title", "freshness", "banner", "page-tools", "view"]) { const el = $(id); if (el) el.textContent = ""; }
   lastTools = null;
-  document.title = "MoneySpace";
+  document.title = "MoneySpace TEST";
 }
 
 function schedule() {
@@ -322,7 +322,7 @@ function renderChrome() {
   const signedIn = (state.mode === "live" || state.mode === "sample");
   $("app").dataset.signedIn = String(signedIn);
   if (!signedIn) return;
-  document.title = `${PAGES[state.page]} · MoneySpace`;
+  document.title = `${PAGES[state.page]} · MoneySpace TEST`;
   // Home greets by name when the sheet's Settings tab has a "Name" row.
   const owner = state.model ? setting(state.model, "Name", "First name") : "";
   $("page-title").textContent = state.page === "home" ? (owner ? `Hello, ${owner}` : "Hello") : PAGES[state.page];
@@ -360,7 +360,7 @@ function render() {
   const held = [...view.querySelectorAll("input[data-hold]")].map((el) => [el.id, el.value]);
   if (state.mode === "out" || state.mode === "choose") {
     view.innerHTML = views.signIn({ busy: state.busy, error: state.authProblem, candidates: state.candidates, needLink: state.needLink, standalone, drive: state.source === "drive" });
-    document.title = "MoneySpace";
+    document.title = "MoneySpace TEST";
   } else if (!state.model) {
     view.innerHTML = state.loadProblem
       ? `<div class="panel">${`<div class="empty"><strong>${esc(state.loadProblem.title)}</strong><p>${esc(state.loadProblem.text)}</p></div>`}<div class="actions"><button type="button" class="btn" data-action="signout">Sign out</button></div></div>`
@@ -663,7 +663,7 @@ function offerInstallLink() {
   if (!safari || standalone || !state.sheetId) return;
   const base = location.origin + location.pathname.replace(/index\.html$/, "");
   const manifest = {
-    name: "MoneySpace", short_name: "MoneySpace", display: "standalone", background_color: "#f7f4ee", theme_color: "#f7f4ee",
+    name: "MoneySpace TEST", short_name: "MS TEST", display: "standalone", background_color: "#f7f4ee", theme_color: "#f7f4ee",
     start_url: `${base}#sheet=${state.sheetId}`, scope: base,
     icons: [192, 512].map((s) => ({ src: `${base}icons/icon-${s}.png`, sizes: `${s}x${s}`, type: "image/png" })),
   };

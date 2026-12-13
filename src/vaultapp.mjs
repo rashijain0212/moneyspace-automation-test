@@ -9,10 +9,10 @@ import { MIN_PASSPHRASE, VaultError, passphraseLength, passphraseProblem } from 
 import { driveAccount } from "./drive.mjs";
 import { createVaultFile, driveVaultStorage, findVault, memoryStorage } from "./vaultstore.mjs";
 
-export const KEY_VAULT = "moneyspace.vault";
+export const KEY_VAULT = "moneyspace-staging.vault";
 // The highest version of the vault this device has opened. Not secret: it
 // lets the device notice when the stored file was swapped for an older one.
-export const KEY_VAULT_REV = "moneyspace.vault.rev";
+export const KEY_VAULT_REV = "moneyspace-staging.vault.rev";
 // Without use, the vault locks. Hidden values hide again sooner.
 export const LOCK_AFTER = 5 * 60_000, LOCK_HIDDEN = 2 * 60_000, REVEAL_FOR = 30_000, CLIPBOARD_FOR = 60_000;
 
@@ -70,7 +70,11 @@ export function wireVault({ state, render, store, $, download, explain, now = ()
   };
   const drive = async (work) => {
     try { return await work(); }
-    catch (error) { if (!(error instanceof VaultError) && DRIVE[error?.code]) throw new VaultError(error.code, DRIVE[error.code]); throw error; }
+    catch (error) {
+      // The remembered file turned out not to be this app's vault: the hint is dropped, the file left alone.
+      if (error?.code === "wrong_file") { store.remove(KEY_VAULT); store.remove(KEY_VAULT_REV); }
+      if (!(error instanceof VaultError) && DRIVE[error?.code]) throw new VaultError(error.code, DRIVE[error.code]); throw error;
+    }
   };
   const liveStorage = (id) => { const inner = driveVaultStorage(driveToken, id); return { read: () => drive(inner.read), write: (rows) => drive(() => inner.write(rows)) }; };
 

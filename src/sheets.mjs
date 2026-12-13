@@ -2,6 +2,7 @@
 // code the UI can explain. No response body is ever logged.
 
 import { REGIONS, TABS } from "./schema.mjs";
+import { sampleValues } from "./sample.mjs";
 
 export class SheetsError extends Error {
   constructor(code, message) { super(message); this.name = "SheetsError"; this.code = code; }
@@ -66,7 +67,7 @@ async function get(url, token, fetchImpl, timeout = REQUEST_TIMEOUT, init = null
 export const request = get;
 
 function batchUrl(sheetId, tabs) {
-  const url = new URL(`https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(sheetId)}/values:batchGet`);
+  const url = new URL(`https://sheets.invalid/v4/spreadsheets/${encodeURIComponent(sheetId)}/values:batchGet`);
   for (const tab of tabs) url.searchParams.append("ranges", tab.range);
   url.searchParams.set("valueRenderOption", "UNFORMATTED_VALUE");
   url.searchParams.set("dateTimeRenderOption", "FORMATTED_STRING");
@@ -77,7 +78,8 @@ function batchUrl(sheetId, tabs) {
 // out and the read retried, so older sheets keep working.
 const absent = new Set();
 
-export async function readSheet(token, sheetId, fetchImpl = fetch, timeout = REQUEST_TIMEOUT) {
+export async function readSheet() { const byKey = sampleValues(new Date().toISOString().slice(0, 10)); return { byKey, fingerprint: JSON.stringify(byKey) }; }
+async function notUsedInTheTestCopy(token, sheetId, fetchImpl = fetch, timeout = REQUEST_TIMEOUT) {
   // India tabs found missing are not asked for again until the page reloads.
   let tabs = TABS.filter((t) => (REGIONS.india || !t.inr) && !absent.has(`${sheetId}|${t.key}`)), data;
   // The API names one unreadable range per error, so drop one optional tab
@@ -114,7 +116,8 @@ export async function readSheet(token, sheetId, fetchImpl = fetch, timeout = REQ
 
 // Finds spreadsheets named like "MoneySpace" that this account can see.
 // Returns every candidate so the caller never has to guess between two.
-export async function discoverSheets(token, fetchImpl = fetch) {
+export async function discoverSheets() { return [{ id: "staging-synthetic-sheet-0000", name: "Invented sample", modified: "", ownedByMe: true }]; }
+async function notUsedEither(token, fetchImpl = fetch) {
   const url = new URL("https://www.googleapis.com/drive/v3/files");
   url.searchParams.set("q", "trashed = false and mimeType = 'application/vnd.google-apps.spreadsheet' and name contains 'money'");
   url.searchParams.set("fields", "files(id,name,modifiedTime,ownedByMe)");
@@ -126,7 +129,8 @@ export async function discoverSheets(token, fetchImpl = fetch) {
     .map((f) => ({ id: f.id, name: f.name, modified: String(f.modifiedTime ?? "").slice(0, 10), ownedByMe: !!f.ownedByMe }));
 }
 
-export function parseSheetId(input) {
+export function parseSheetId(input) { return input === "staging-synthetic-sheet-0000" ? input : null; }
+function notUsedParse(input) {
   const text = String(input ?? "").trim();
   const fromUrl = text.match(/\/spreadsheets\/d\/([\w-]{20,})/) ?? text.match(/[#&?]sheet=([\w-]{20,})/);
   const id = fromUrl ? fromUrl[1] : text;
